@@ -43,30 +43,55 @@ Add the app screenshots to a `screenshots/` folder at the repo root and name the
 
 ![Saved receipts list](screenshots/receipt-list.png)
 
+
+# Q&A
+
+## **1. What did you build?**
+
+A full-stack application that extracts structured JSON from receipt images (merchant, date, line items, total) using an LLM-based vision model, allows users to edit/correct the parsed data, and stores both raw and corrected JSON in a local SQLite database.
+
 ---
 
-Q&A (concise)
+## **2. What are the biggest tradeoffs you made, and why?**
 
-1. What did you build?
+- **Model choice:** Used `gemini-2.5-flash` for lower latency and reduced cost, accepting occasional accuracy issues. The UI exposes `lowConfidence` fields so users can review and correct mistakes.
 
-A full-stack app that extracts structured JSON from receipt images (merchant, date, line items, total) using an LLM-based vision model, provides an editor to correct the parsed data, and saves both raw and corrected JSON to a local SQLite database.
+- **Storage strategy:** Stored only parsed JSON (raw + corrected) instead of receipt images. This keeps the database smaller and simpler but removes source-image traceability.
 
-2. What are the biggest tradeoffs you made, and why?
+- **Rate limiting:** Implemented an in-memory IP limiter for development simplicity. In production, Redis should replace it for distributed consistency and scalability.
 
-- Model choice: `gemini-2.5-flash` for lower latency and cost at the expense of occasional accuracy errors; UI exposes `lowConfidence` so users can correct mistakes.
-- Storage: store only parsed JSON (raw + corrected) and not images — simpler and smaller DB, but loses source-image traceability.
-- Rate limiting: implemented an in-memory IP limiter for simplicity in dev; this should be replaced with Redis in production for distributed consistency.
+---
 
-3. Where did you use an LLM, and for what?
+## **3. Where did you use an LLM, and for what?**
 
-The LLM is called in `server/src/routes/parse.ts` using `@google/generative-ai` (model `gemini-2.5-flash`) to extract a strict JSON schema from an uploaded image; the server adds timeout/retry/backoff, strips markdown fences, and validates the parsed JSON. Tests mock the LLM with Jest and `supertest` is used for endpoint testing.
+The LLM is used in `server/src/routes/parse.ts` through `@google/generative-ai` with the `gemini-2.5-flash` model to extract structured JSON from uploaded receipt images.
 
-4. What would you do with another week? (prioritized)
+The server also includes:
+- Timeout handling
+- Retry with exponential backoff
+- Markdown fence stripping
+- Strict JSON validation
 
-1. Replace in-memory limiter with a Redis-backed limiter + metrics/alerts.
-2. Add per-field confidence scores and surface them in the editor so users only review likely-wrong fields.
-3. Optionally store original images (S3) and add search over receipts.
+Tests mock the LLM using Jest, and API endpoints are tested with `supertest`.
 
-5. What's one thing I'd push back on?
+---
 
-Don't store receipt images by default. In simple terms: images are large, cost money to store and serve, create privacy/security obligations, and make the system more complex (uploads, storage, signed URLs, backups). Instead, store the parsed JSON by default; limit retention and use object storage with signed URLs.
+## **4. What would you do with another week? (Prioritized)**
+
+1. Replace the in-memory limiter with a Redis-backed limiter plus monitoring/alerts.
+2. Add per-field confidence scores so users only review likely incorrect fields.
+3. Store original receipt images in object storage (e.g., S3) and add receipt search capabilities.
+
+---
+
+## **5. What's one thing you'd push back on?**
+
+I would avoid storing receipt images by default.
+
+Receipt images:
+- Increase storage and infrastructure cost
+- Add privacy/security responsibilities
+- Require more complex upload/storage handling
+- Complicate backups and retention policies
+
+Instead, storing only structured JSON keeps the system simpler, cheaper, and easier to maintain. If image retention becomes necessary, object storage with signed URLs and limited retention policies would be the preferred approach.
