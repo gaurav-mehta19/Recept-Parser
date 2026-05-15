@@ -1,7 +1,15 @@
 import { Database } from 'node-sqlite3-wasm'
+import fs from 'fs'
 import path from 'path'
 
 const dbPath = path.join(__dirname, '../../receipts.db')
+
+// Remove stale lock directory left by a previously crashed process
+const lockPath = dbPath + '.lock'
+if (fs.existsSync(lockPath)) {
+  fs.rmSync(lockPath, { recursive: true, force: true })
+}
+
 const db = new Database(dbPath)
 
 try {

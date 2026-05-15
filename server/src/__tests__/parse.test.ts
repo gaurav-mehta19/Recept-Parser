@@ -13,7 +13,7 @@ jest.mock('@google/generative-ai', () => ({
   })),
 }))
 
-import parseRouter from '../routes/parse'
+import parseRouter from '../routes/parse.routes'
 
 const app = express()
 app.use(express.json())

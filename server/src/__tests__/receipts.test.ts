@@ -17,7 +17,7 @@ jest.mock('../db', () => {
 })
 
 import db from '../db'
-import receiptsRouter from '../routes/receipts'
+import receiptsRouter from '../routes/receipts.routes'
 
 const app = express()
 app.use(express.json())

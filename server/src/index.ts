@@ -1,8 +1,8 @@
 import './env' // must be first — loads .env before any route module runs
 import express from 'express'
 import cors from 'cors'
-import parseRouter from './routes/parse'
-import receiptsRouter from './routes/receipts'
+import parseRouter from './routes/parse.routes'
+import receiptsRouter from './routes/receipts.routes'
 
 const app = express()
 const PORT = process.env.PORT || 3001
